@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CustomModpackInstaller.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="CustomModpackInstaller.Views.ProgressView"
+        x:DataType="vm:ProgressViewModel">
+
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <vm:ProgressViewModel />
+    </Design.DataContext>
+
+    <StackPanel HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Orientation="Vertical"
+                Spacing="10"
+                Width="225">
+                <TextBlock HorizontalAlignment="Center" Text="{Binding Title}" FontSize="10"></TextBlock>
+                <ProgressBar Minimum="0"
+                             Maximum="100"
+                             Value="{Binding Progress}"
+                             IsIndeterminate="{Binding IsIndeterminate}">
+                </ProgressBar>
+    </StackPanel>
+</UserControl>

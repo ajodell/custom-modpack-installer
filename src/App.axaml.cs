@@ -30,7 +30,7 @@ public partial class App : Application
             
             desktop.MainWindow = new MainWindow
             {
-                DataContext = Services.GetRequiredService<MainViewModel>(),
+                DataContext = Services.GetRequiredService<MainWindowViewModel>(),
             };
         }
 
@@ -45,7 +45,8 @@ public partial class App : Application
         // Manifest
         services.AddSingleton<IManifestService, StubManifestService>();
 
-        // Main View Model
-        services.AddTransient<MainViewModel>();
+        // View Models
+        services.AddTransient<ManifestSelectionViewModel>();
+        services.AddTransient<MainWindowViewModel>();
     }
 }

@@ -1,8 +1,8 @@
-namespace CustomModpackInstaller.Services;
-
 using CustomModpackInstaller.Models;
 using System.Threading;
 using System.Threading.Tasks;
+
+namespace CustomModpackInstaller.Services;
 
 public interface IManifestService
 {

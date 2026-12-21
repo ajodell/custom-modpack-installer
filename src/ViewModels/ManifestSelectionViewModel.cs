@@ -1,4 +1,3 @@
-using System;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -6,7 +5,7 @@ using CustomModpackInstaller.Services;
 
 namespace CustomModpackInstaller.ViewModels;
 
-public partial class MainViewModel : ViewModelBase
+public partial class ManifestSelectionViewModel : ViewModelBase
 {
     // The manifest service
     private readonly IManifestService _manifestService;
@@ -16,8 +15,8 @@ public partial class MainViewModel : ViewModelBase
     [NotifyCanExecuteChangedFor(nameof(FetchManifestCommand))]
     public partial string ManifestUrl { get; set; } = "";
 
-    // Constructor for MainViewModel
-    public MainViewModel(IManifestService manifestService)
+    // Constructor for ManifestSelectionViewModel
+    public ManifestSelectionViewModel(IManifestService manifestService)
     {
         _manifestService = manifestService;
     }
@@ -30,6 +29,6 @@ public partial class MainViewModel : ViewModelBase
     private async Task FetchManifest()
     {
         var result = await _manifestService.FetchManifestAsync(ManifestUrl);
-        Console.WriteLine(result.IsSuccess ? $"Fetched {result.Value?.Name}" : result.ErrorMessage);
+        // Incomplete ahh command
     }
 }
