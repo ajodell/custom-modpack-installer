@@ -25,6 +25,9 @@ public partial class ProgressViewModel : ViewModelBase
     public ObservableCollection<string> LogLines { get; } = new();
 
     private readonly CancellationTokenSource _cts = new();
+
+    public ProgressViewModel(){}
+
     public CancellationToken CancellationToken => _cts.Token;
 
     [RelayCommand(CanExecute = nameof(IsCancellable))]

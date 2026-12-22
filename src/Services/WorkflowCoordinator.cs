@@ -7,16 +7,17 @@ using System;
 namespace CustomModpackInstaller.Services;
 
 
-public class WorkflowCoordinator : ObservableObject, IWorkflowCoordinator
+public sealed class WorkflowCoordinator : ObservableObject, IWorkflowCoordinator
 {
     private readonly IManifestService _manifestService;
-    // CurrentStep, Manifest, and ErrorLog need to be publicly visible
+    // CurrentStep, Manifest, and ErrorLog need to be publicly accessible
     private InstallerStep _currentStep = InstallerStep.ManifestSelection;
-    public InstallerStep CurrentStep 
+    public InstallerStep CurrentStep
     { 
         get => _currentStep;
         private set => SetProperty(ref _currentStep, value);
     }
+    
     private ModpackManifest? _manifest;
     public ModpackManifest? Manifest
     {
@@ -48,16 +49,19 @@ public class WorkflowCoordinator : ObservableObject, IWorkflowCoordinator
         try
         {
             // Get the InstallResult
-        var result = await _manifestService.FetchManifestAsync(url, cancellationToken);
+            var result = await _manifestService.FetchManifestAsync(url, cancellationToken);
 
-        if (!result.IsSuccess)
-        {
-            ErrorMessage = result.ErrorMessage;
-            CurrentStep = InstallerStep.ManifestSelection;
-        }
-
-            Manifest = result.Value;
-            CurrentStep = InstallerStep.ModpackSelection;
+            // If the result is a failure
+            if (!result.IsSuccess)
+            {
+                ErrorMessage = result.ErrorMessage;
+                CurrentStep = InstallerStep.ManifestSelection;
+            }
+            else
+            {
+                Manifest = result.Value;
+                CurrentStep = InstallerStep.ModpackSelection;
+            }
         }
         finally
         {

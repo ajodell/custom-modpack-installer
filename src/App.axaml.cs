@@ -45,8 +45,12 @@ public partial class App : Application
         // Manifest
         services.AddSingleton<IManifestService, StubManifestService>();
 
+        // Workflow Coordinator
+        services.AddSingleton<IWorkflowCoordinator, WorkflowCoordinator>();
+
         // View Models
         services.AddTransient<ManifestSelectionViewModel>();
-        services.AddTransient<MainWindowViewModel>();
+        services.AddTransient<ProgressViewModel>();
+        services.AddSingleton<MainWindowViewModel>();
     }
 }

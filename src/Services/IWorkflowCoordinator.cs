@@ -20,6 +20,6 @@ public interface IWorkflowCoordinator : INotifyPropertyChanged
     ModpackManifest? Manifest { get; }
     string? ErrorMessage { get; }
 
-    Task FetchManifestAsync(string url, CancellationToken cancellationToken);
+    Task FetchManifestAsync(string url, CancellationToken cancellationToken = default);
     void GoBack();
 }
