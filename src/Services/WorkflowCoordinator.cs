@@ -32,6 +32,20 @@ public sealed class WorkflowCoordinator : ObservableObject, IWorkflowCoordinator
         private set => SetProperty(ref _errorMessage, value);
     }
 
+    private int _progress = 0;
+    public int Progress
+    {
+        get => _progress;
+        private set => SetProperty(ref _progress, value);
+    }
+
+    private bool _isIndeterminate = false;
+    public bool IsIndeterminate
+    {
+        get => _isIndeterminate;
+        private set => SetProperty(ref _isIndeterminate, value);
+    }
+
     public WorkflowCoordinator(IManifestService manifestService)
     {
         _manifestService = manifestService;
@@ -48,8 +62,14 @@ public sealed class WorkflowCoordinator : ObservableObject, IWorkflowCoordinator
         ErrorMessage = null;
         try
         {
-            // Get the InstallResult
-            var result = await _manifestService.FetchManifestAsync(url, cancellationToken);
+            // Progress tracker that reports the progress and if it's indeterminate
+            var progress = new Progress<ValueTuple<int, bool>>(progressInfo =>
+            {
+                Progress = progressInfo.Item1;
+                IsIndeterminate = progressInfo.Item2;
+            });
+            // Get the InstallResult and track with the progress object
+            var result = await _manifestService.FetchManifestAsync(url, progress, cancellationToken);
 
             // If the result is a failure
             if (!result.IsSuccess)

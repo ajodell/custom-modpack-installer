@@ -23,45 +23,28 @@ public class ManifestService : IManifestService
     /// Returns a failure result if the URL is unreachable or the JSON is malformed.
     /// </summary>
     public async Task<InstallResult<ModpackManifest>> FetchManifestAsync(
-        string url, CancellationToken cancellationToken = default)
+        string url, IProgress<ValueTuple<int, bool>> progress, CancellationToken cancellationToken = default)
     {
-        HttpResponseMessage response;
-        // Get the data from the GitHub URL
+        // Attempting to stream the manifest data in
         try
         {
-            response = await _httpClient.GetAsync(url, cancellationToken);
-        }
-        // Network error
-        catch (HttpRequestException ex)
-        {
-            return InstallResult<ModpackManifest>.Failure($"Manifest HTTP request error. Error: {ex.HttpRequestError}, Message: {ex.InnerException?.Message}");
-        }
-        // Request cancelled by user or timed out
-        catch (TaskCanceledException)
-        {
-            return InstallResult<ModpackManifest>.Failure("Manifest download was canceled or timed out");
-        }
-
-        // Server responded but with an undesirable status code
-        if (!response.IsSuccessStatusCode)
-        {
-            return InstallResult<ModpackManifest>.Failure(
-                $"Server returned {(int)response.StatusCode} ({response.ReasonPhrase})");
-        }
-
-        // Starts to convert the content to a string while it streams in
-        var json = await response.Content.ReadAsStringAsync(cancellationToken);
-
-        try
-        {
-            // Converts the whole string to a ModpackManifest
-            var manifest = JsonSerializer.Deserialize<ModpackManifest>(json);
-
-            // If the manifest is empty or null
-            if (manifest is null)
+            // Get initial headers
+            using var response = await _httpClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            // Check to make sure the response wasn't bad news bears
+            if (!response.IsSuccessStatusCode)
             {
-                return InstallResult<ModpackManifest>.Failure("Manifest was either empty or null");
+                return InstallResult<ModpackManifest>.Failure(
+                    $"Server returned {(int)response.StatusCode} ({response.ReasonPhrase})");
             }
+            // Get the content length
+            long? contentLength = response.Content.Headers.ContentLength;
+
+            // Initialize the stream of the manifest
+            using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+
+            // Make a JSON document to check
+            using var manifestDocument = await JsonDocument.ParseAsync(
+                stream, cancellationToken: cancellationToken);
 
             // Set of all required properties
             var requiredProperties = new HashSet<string>(StringComparer.Ordinal)
@@ -82,10 +65,14 @@ public class ManifestService : IManifestService
                 "changelog_url"
             };
 
-            // Get a lightweight JSON document
-            using var document = JsonDocument.Parse(json);
+            // If the manifest is empty or null
+            if (manifestDocument is null)
+            {
+                return InstallResult<ModpackManifest>.Failure("Manifest was either empty or null");
+            }
+
             // Get the string names of each entry at the root of the document
-            var presentProperties = document.RootElement
+            var presentProperties = manifestDocument.RootElement
                 .EnumerateObject()
                 .Select(property => property.Name)
                 .ToHashSet(StringComparer.Ordinal);
@@ -113,8 +100,28 @@ public class ManifestService : IManifestService
 
                 return InstallResult<ModpackManifest>.Failure($"Invalid manifest: {string.Join('\n', issues)}");
             }
+            // Create the actual manifest
+            var manifest = manifestDocument.Deserialize<ModpackManifest>();
+
+            // If the manifest is empty or null
+            if (manifest is null)
+            {
+                return InstallResult<ModpackManifest>.Failure("Manifest was either empty or null");
+            }
+
             // Return the final manifest if nothing else fails
             return InstallResult<ModpackManifest>.Success(manifest);
+        }
+        // Network error
+        catch (HttpRequestException ex)
+        {
+            return InstallResult<ModpackManifest>.Failure(
+                $"Manifest HTTP request error. Error: {ex.HttpRequestError}, Message: {ex.InnerException?.Message}");
+        }
+        // Request cancelled by user or timed out
+        catch (TaskCanceledException)
+        {
+            return InstallResult<ModpackManifest>.Failure("Manifest download was canceled or timed out");
         }
         // Any other JSON exceptions
         catch (JsonException ex)

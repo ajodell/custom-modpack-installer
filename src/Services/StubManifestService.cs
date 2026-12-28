@@ -3,6 +3,7 @@ namespace CustomModpackInstaller.Services;
 using CustomModpackInstaller.Models;
 using System.Threading;
 using System.Threading.Tasks;
+using System;
 
 public class StubManifestService : IManifestService
 {
@@ -11,7 +12,7 @@ public class StubManifestService : IManifestService
     /// Returns a failure result if the URL is unreachable or the JSON is malformed.
     /// </summary>
     public async Task<InstallResult<ModpackManifest>> FetchManifestAsync(
-        string url, CancellationToken cancellationToken = default)
+        string url, IProgress<int> progress, CancellationToken cancellationToken = default)
     {
         // Simulate download delay
         await Task.Delay(1000, cancellationToken);

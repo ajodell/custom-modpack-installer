@@ -7,11 +7,11 @@ namespace CustomModpackInstaller.ViewModels;
 public partial class MainWindowViewModel : ViewModelBase
 {  
     // The workflow coordinator
-    private IWorkflowCoordinator _workflowCoordinator;
+    private readonly IWorkflowCoordinator _workflowCoordinator;
 
     // All the ViewModels
-    private ManifestSelectionViewModel _manifestSelectionViewModel;
-    private ProgressViewModel _progressViewModel;
+    private readonly ManifestSelectionViewModel _manifestSelectionViewModel;
+    private readonly ProgressViewModel _progressViewModel;
     // private ModpackSelectionViewModel _modpackSelectionViewModel;
 
     [ObservableProperty]
@@ -36,9 +36,12 @@ public partial class MainWindowViewModel : ViewModelBase
         // Updates the current page if CurrentStep is what changed
         if (args.PropertyName == nameof(IWorkflowCoordinator.CurrentStep))
         {
-            System.Console.WriteLine($"WorkflowCoordinator.CurrentStep updated. CurrentPage is {CurrentPage}");
             UpdateCurrentPage();
-            System.Console.WriteLine($"Page updated. CurrentPage is {CurrentPage}");
+        }
+        // Updates the progress values of _progressViewModel when they change in coordinator
+        else if (args.PropertyName == nameof(IWorkflowCoordinator.ProgressInfo))
+        {
+            UpdateProgress();
         }
     }
 
@@ -57,5 +60,11 @@ public partial class MainWindowViewModel : ViewModelBase
                 CurrentPage = _manifestSelectionViewModel;
                 break;
         }
+    }
+
+    private void UpdateProgress()
+    {
+        _progressViewModel.Progress = _workflowCoordinator.ProgressInfo.Item1;
+        _progressViewModel.IsIndeterminate = _workflowCoordinator.ProgressInfo.Item2;
     }
 }

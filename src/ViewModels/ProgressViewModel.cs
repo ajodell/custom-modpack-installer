@@ -26,7 +26,10 @@ public partial class ProgressViewModel : ViewModelBase
 
     private readonly CancellationTokenSource _cts = new();
 
-    public ProgressViewModel(){}
+    public ProgressViewModel()
+    {
+        
+    }
 
     public CancellationToken CancellationToken => _cts.Token;
 

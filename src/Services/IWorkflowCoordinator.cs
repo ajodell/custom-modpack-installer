@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
@@ -19,6 +20,8 @@ public interface IWorkflowCoordinator : INotifyPropertyChanged
     InstallerStep CurrentStep { get; }
     ModpackManifest? Manifest { get; }
     string? ErrorMessage { get; }
+
+    ValueTuple<int, bool> ProgressInfo { get; }
 
     Task FetchManifestAsync(string url, CancellationToken cancellationToken = default);
     void GoBack();

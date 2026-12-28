@@ -1,6 +1,7 @@
 using CustomModpackInstaller.Models;
 using System.Threading;
 using System.Threading.Tasks;
+using System;
 
 namespace CustomModpackInstaller.Services;
 
@@ -11,5 +12,5 @@ public interface IManifestService
     /// Returns a failure result if the URL is unreachable or the JSON is malformed.
     /// </summary>
     Task<InstallResult<ModpackManifest>> FetchManifestAsync(
-        string url, CancellationToken cancellationToken = default);
+        string url, IProgress<ValueTuple<int, bool>> progress, CancellationToken cancellationToken = default);
 }
