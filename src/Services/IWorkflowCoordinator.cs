@@ -20,8 +20,8 @@ public interface IWorkflowCoordinator : INotifyPropertyChanged
     InstallerStep CurrentStep { get; }
     ModpackManifest? Manifest { get; }
     string? ErrorMessage { get; }
-
-    ValueTuple<int, bool> ProgressInfo { get; }
+    int Progress { get; }
+    bool IsIndeterminate { get; }
 
     Task FetchManifestAsync(string url, CancellationToken cancellationToken = default);
     void GoBack();
