@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
 
 public class ManifestService : IManifestService
 {
@@ -23,7 +24,7 @@ public class ManifestService : IManifestService
     /// Returns a failure result if the URL is unreachable or the JSON is malformed.
     /// </summary>
     public async Task<InstallResult<ModpackManifest>> FetchManifestAsync(
-        string url, IProgress<ValueTuple<int, bool>> progress, CancellationToken cancellationToken = default)
+        string url, IProgress<ValueTuple<float, bool>> progress, CancellationToken cancellationToken = default)
     {
         // Attempting to stream the manifest data in
         try
@@ -36,15 +37,36 @@ public class ManifestService : IManifestService
                 return InstallResult<ModpackManifest>.Failure(
                     $"Server returned {(int)response.StatusCode} ({response.ReasonPhrase})");
             }
-            // Get the content length
+            // Get the content length, might be null
             long? contentLength = response.Content.Headers.ContentLength;
+            // Report whether it's determinate in length
+            var hasKnownLength = contentLength is > 0;
+            progress.Report((0f, !hasKnownLength));
 
             // Initialize the stream of the manifest
-            using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
 
-            // Make a JSON document to check
+            // Setup for tracking the stream progress
+            var downloadedContent = new MemoryStream();
+            byte[] buffer = new byte[8192];
+            long totalBytesRead = 0;
+            int bytesRead;
+
+            while ((bytesRead = await stream.ReadAsync(buffer, cancellationToken)) > 0){
+                totalBytesRead += bytesRead;
+                await downloadedContent.WriteAsync(buffer.AsMemory(0, bytesRead), cancellationToken);
+
+                // Report the progress if there's a known total amount
+                if (hasKnownLength)
+                {
+                    float percentage = Math.Clamp((float)totalBytesRead / contentLength!.Value, 0f, 1f);
+                    progress.Report((percentage, false));
+                }
+            }
+            // Take the downloaded content and create a JSON document to verify
+            downloadedContent.Position = 0;
             using var manifestDocument = await JsonDocument.ParseAsync(
-                stream, cancellationToken: cancellationToken);
+                downloadedContent, cancellationToken: cancellationToken);
 
             // Set of all required properties
             var requiredProperties = new HashSet<string>(StringComparer.Ordinal)

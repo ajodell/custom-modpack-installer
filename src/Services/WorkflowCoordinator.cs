@@ -32,8 +32,8 @@ public sealed class WorkflowCoordinator : ObservableObject, IWorkflowCoordinator
         private set => SetProperty(ref _errorMessage, value);
     }
 
-    private int _progress = 0;
-    public int Progress
+    private float _progress = 0f;
+    public float Progress
     {
         get => _progress;
         private set => SetProperty(ref _progress, value);
@@ -63,7 +63,7 @@ public sealed class WorkflowCoordinator : ObservableObject, IWorkflowCoordinator
         try
         {
             // Progress tracker that reports the progress and if it's indeterminate
-            var progress = new Progress<ValueTuple<int, bool>>(progressInfo =>
+            var progress = new Progress<ValueTuple<float, bool>>(progressInfo =>
             {
                 Progress = progressInfo.Item1;
                 IsIndeterminate = progressInfo.Item2;

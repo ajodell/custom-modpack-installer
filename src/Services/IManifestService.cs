@@ -12,5 +12,5 @@ public interface IManifestService
     /// Returns a failure result if the URL is unreachable or the JSON is malformed.
     /// </summary>
     Task<InstallResult<ModpackManifest>> FetchManifestAsync(
-        string url, IProgress<ValueTuple<int, bool>> progress, CancellationToken cancellationToken = default);
+        string url, IProgress<ValueTuple<float, bool>> progress, CancellationToken cancellationToken = default);
 }
